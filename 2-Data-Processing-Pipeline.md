@@ -1,3 +1,13 @@
+This document outlines the workflow for managing RDF data in the **DigiAgriFoodCH system map**. It describes the steps required to **edit ontology and instance data**, **run a reasoning script to apply logical inferences**, and **upload the final enriched graph to LINDAS**.  
+
+The process consists of three main stages:  
+
+1. **[Editing RDF Files](#entering-information)** – Modify `ontology.ttl` to update the ontology structure and `data.ttl` to modify instance data.  
+2. **[Running the Reasoning Script](#running-the-reasoning-script)** – Process, merge, and enrich RDF data using subclass and inverse property reasoning.  
+3. **[Uploading to LINDAS](#working-with-lindas)** – Clear outdated data and upload the newly processed graph to LINDAS.  
+
+The sequence diagram at the end visually summarizes this workflow.
+
 # Entering information
 
 There are only two RDF files in the system map repository that should be directly edited, `data.ttl` and `ontology.ttl`. As their names suggest, `ontology.ttl` contains information about the ontology of the DigiAgriFoodCH system map (i.e., the classes and properties as well as metadata about them), while `data.ttl` contains information about the *instances* of said classes and properties.
@@ -103,4 +113,28 @@ You can save these commands to a file `upload.sh` and run them via:
 
 ```bash
 sh upload.sh
+```
+
+The following diagram illustrates the complete workflow for editing and processing the RDF data files, running the reasoning script, and finally uploading the enriched graph to LINDAS. It encapsulates the steps described in detail in the Entering information, Running the reasoning script, and Working with LINDAS sections.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant User as User
+    participant LocalFS as Local Filesystem
+    participant ReasoningScript as Reasoning Script
+    participant LINDAS as LINDAS Endpoint
+    User->>LocalFS: Edit ontology.ttl & data.ttl
+    %% User runs the script
+    User->>ReasoningScript: Run reason.py
+    ReasoningScript->>LocalFS: Load ontology.ttl & data.ttl
+    ReasoningScript->>ReasoningScript: Merge ontology & data graphs
+    loop Iterative Reasoning
+        ReasoningScript->>ReasoningScript: Apply Subclass Reasoning
+        ReasoningScript->>ReasoningScript: Apply Inverse Property Reasoning
+    end
+    ReasoningScript->>ReasoningScript: Sort triples (consistent order)
+    ReasoningScript->>LocalFS: Save final graph.ttl (merged, sorted & enriched)
+    User->>LINDAS: DELETE existing data
+    User->>LINDAS: POST final graph.ttl
 ```
