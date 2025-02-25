@@ -12,7 +12,7 @@ curl \
   -X POST \
   -H "Content-Type: text/turtle" \
   --data-binary @graph/plant-protection.ttl \
-  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/ontologies"
+  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
 ```
 
 Replace `mySuperStrongPassword` with the actual password. Of course, `graph/plant-protection.ttl` could be set to another turtle file and `https://lindas.admin.ch/foag/ontologies` to another target graph.
@@ -25,10 +25,10 @@ Replace `mySuperStrongPassword` with the actual password. Of course, `graph/plan
 curl \
   --user lindas-foag:mySuperStrongPassword \
   -X DELETE \
-  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/ontologies"
+  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
 ```
 
-### Runnin all necessary steps at once
+### Running all necessary steps at once
 
 It is advisable to first clear the graph before uploading any changes in the data to prevent duplicates.
 
