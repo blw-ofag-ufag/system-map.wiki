@@ -25,7 +25,9 @@ The DigiAgriFoodCH system map repository includes a Python script `scripts/reaso
 
 This processing pipeline enhances the raw data with logical inferences based on the ontology and hence improves the consistency of the produced graph.
 
-# Uploading the data on LINDAS
+# Working with LINDAS
+
+## Uploading data as an RDF file
 
 In order to upload a graph (as a turtle `.ttl` file) to the linked data service LINDAS, use the following cURL command:
 
@@ -40,7 +42,7 @@ curl \
 
 Replace `mySuperStrongPassword` with the actual password. Of course, `graph/plant-protection.ttl` could be set to another turtle file and `https://lindas.admin.ch/foag/ontologies` to another target graph.
 
-### Clearing the graph
+## Clearing an existing graph
 
 *If* data that was already uploaded was changed, clear the existing graph before posting. (Otherwise, stardog creates duplicate nodes for the changes.) To clear the graph, run:
 
