@@ -6,7 +6,7 @@ This document provides an overview of the core classes defined in the ontology, 
 
 All classes include labels (`rdfs:label`) and comments (`rdfs:comment`) in German, French, Italian and English.
 
-It might be best to use the browser-based tool WebVOWL to [explore the ontology interactively](https://service.tib.eu/webvowl/#iri=https://raw.githubusercontent.com/blw-ofag-ufag/system-map/refs/heads/main/ontology.ttl).
+It might be best to use the browser-based tool WebVOWL to [explore the ontology interactively](https://service.tib.eu/webvowl/#iri=https://raw.githubusercontent.com/blw-ofag-ufag/system-map/refs/heads/main/ontology.ttl). Said tool offers features to simplify the view, select a language, and drag around nodes.
 
 # Organizations
 
