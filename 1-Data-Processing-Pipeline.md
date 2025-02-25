@@ -98,3 +98,9 @@ curl \
 
 echo "All commands executed."
 ```
+
+You can save these commands to a file `upload.sh` and run them via:
+
+```bash
+sh upload.sh
+```
