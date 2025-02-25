@@ -1,5 +1,3 @@
----
-### 🌍 System Map Wiki
-📝 Maintained by [BLW OFAG UFAG](https://github.com/blw-ofag-ufag) | 📜 [License](https://github.com/blw-ofag-ufag/system-map/blob/main/LICENSE) | 💬 [Discussions](https://github.com/blw-ofag-ufag/system-map/discussions) | 🛠️ [Issues](https://github.com/blw-ofag-ufag/system-map/issues)
+### DigiAgriFoodCH System Map Wiki
 
-🔗 [Back to Repository](https://github.com/blw-ofag-ufag/system-map) | 📚 [Home](Home)
+Created and maintained by the Federal Office for Agriculture (FOAG). The FOAG is the Confederation's competence centre for all core issues relating to the agricultural sector.
