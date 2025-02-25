@@ -1,10 +1,12 @@
-This document provides a concise overview of the core classes defined in the ontology, focusing on three key areas:
+This document provides an overview of the core classes defined in the ontology, focusing on three core classes
 
-- **Organizations** (schema:Organization)
-- **IT Systems** (schema:SoftwareApplication)
-- **Information Units** (systemmap:Information)
+- **Organizations** (`schema:Organization`)
+- **IT Systems** (`schema:SoftwareApplication`)
+- **Information Units** (`systemmap:Information`)
 
-All classes include multilingual labels and comments (German, English, French, and Italian) to ensure broad applicability and clarity.
+All classes include labels (`rdfs:label`) and comments (`rdfs:comment`) in German, French, Italian and English.
+
+It might be best to use the browser-based tool WebVOWL to [explore the ontology interactively](https://service.tib.eu/webvowl/#iri=https://raw.githubusercontent.com/blw-ofag-ufag/system-map/refs/heads/main/ontology.ttl).
 
 # Organizations
 
