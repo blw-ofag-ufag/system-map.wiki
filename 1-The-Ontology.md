@@ -32,6 +32,19 @@ The **schema:Organization** class serves as the foundational entity for all orga
 
 Subclasses further specify organizations based on legal and functional attributes, but the central idea remains that an organization is a legally recognized entity or a subunit thereof.
 
+```mermaid
+%%{ init: { 'theme': 'forest' } }%%
+mindmap
+    root((Organization))
+        Private-sector organization
+        Public-sector organization
+            Federal organization
+            Cantonal organization
+                Cantonal agricultural office
+                Cantonal veterinary service
+                Cantonal advice center
+```
+
 # IT Systems
 
 The **schema:SoftwareApplication** class describes any IT system, typically referring to systems that may include one or more associated databases. This class is used to model:
