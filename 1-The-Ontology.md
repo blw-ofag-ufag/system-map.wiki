@@ -23,7 +23,9 @@ Organization --> Information : has access to
 Thing --> Legislation : has legal basis in
 ```
 
-It might be best to use the browser-based tool WebVOWL to [explore the ontology interactively](https://service.tib.eu/webvowl/#iri=https://raw.githubusercontent.com/blw-ofag-ufag/system-map/refs/heads/main/ontology.ttl). Said tool offers features to simplify the view, select a language, and drag around nodes.
+Note that most relationships have inverse relationships as well. For example, `systemmap:operates` has the inverse relationship `systemmap:operatedBy`. This makes it much easier placing the information where it is easier to maintain (e.g. it's easier stating by which organization a specific system is operated than listing all systems that a specific organization operates), while the inverse relationship is inferred later by a reasoner.
+
+For a more detailed description of the ontology, it might be best to use the browser-based tool WebVOWL to [explore the ontology interactively](https://service.tib.eu/webvowl/#iri=https://raw.githubusercontent.com/blw-ofag-ufag/system-map/refs/heads/main/ontology.ttl). Said tool offers features to simplify the view, select a language, and drag around nodes.
 
 # Organizations
 
