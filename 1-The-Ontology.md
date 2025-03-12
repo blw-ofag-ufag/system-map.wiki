@@ -1,10 +1,27 @@
-This document provides an overview of the core classes defined in the ontology, focusing on three core classes
+This document provides an overview of the core classes defined in the ontology, focusing on three core classes:
 
 - **Organizations** (`schema:Organization`)
 - **IT Systems** (`schema:SoftwareApplication`)
 - **Information Units** (`systemmap:Information`)
 
-All classes include labels (`rdfs:label`) and comments (`rdfs:comment`) in German, French, Italian and English.
+In addition, there are more subclasses and also additional, more flexible classes such as `schema:legislation`. All classes include labels (`rdfs:label`) and comments (`rdfs:comment`) in German, French, Italian and English.
+
+The basic interactions between the main classes are very simple: organizations operate IT systems, IT systems contain information units (used to model any sort of information, from databases to individual tables, documents, etc.), and organizations may have access to specific information units. This comes in handy if one wants to make explicit that a *foreign* organization -- not the one operating the system -- has access to some specific information. In addition, there is the class `schema:Legislation`, where anything (hence `owl:Thing`) can have a legal basis in a legislation -- an organization, a IT system or some piece of information.
+
+```mermaid
+classDiagram
+
+class Organization
+class System
+class Information
+class Legislation
+class Thing
+
+Organization --> System : operates
+System --> Information : contains
+Organization --> Information : has access to
+Thing --> Legislation : has legal basis in
+```
 
 It might be best to use the browser-based tool WebVOWL to [explore the ontology interactively](https://service.tib.eu/webvowl/#iri=https://raw.githubusercontent.com/blw-ofag-ufag/system-map/refs/heads/main/ontology.ttl). Said tool offers features to simplify the view, select a language, and drag around nodes.
 
