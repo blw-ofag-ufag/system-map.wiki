@@ -9,6 +9,7 @@ In addition, there are more subclasses and also additional, more flexible classe
 The basic interactions between the main classes are very simple: organizations operate IT systems, IT systems contain information units (used to model any sort of information, from databases to individual tables, documents, etc.), and organizations may have access to specific information units. This comes in handy if one wants to make explicit that a *foreign* organization -- not the one operating the system -- has access to some specific information. In addition, there is the class `schema:Legislation`, where anything (hence `owl:Thing`) can have a legal basis in a legislation -- an organization, a IT system or some piece of information.
 
 ```mermaid
+%%{ init: { 'theme': 'neutral' } }%%
 erDiagram
     "schema:Organization" }|--|{ "schema:SoftwareApplication" : "systemmap:operates"
     "schema:Organization" }|--|{ "schema:Organization" : "systemmap:subOrganization"
@@ -33,7 +34,7 @@ The **schema:Organization** class serves as the foundational entity for all orga
 Subclasses further specify organizations based on legal and functional attributes, but the central idea remains that an organization is a legally recognized entity or a subunit thereof.
 
 ```mermaid
-%%{ init: { 'theme': 'forest' } }%%
+%%{ init: { 'theme': 'neutral' } }%%
 mindmap
     root((Organization))
         Private-sector organization
