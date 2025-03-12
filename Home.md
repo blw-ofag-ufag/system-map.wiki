@@ -7,16 +7,19 @@ On this wiki, you'll find information on the ontology behind the system map, the
 
 ## The repository
 
-```tree
+```
 system-map
 ├─ .gitignore
 ├─ README.md
-├─ data.ttl
 ├─ docs
 │  ├─ index.html
+│  ├─ main.js
+│  ├─ styles.css
 │  └─ ...
-├─ graph.ttl
-├─ ontology.ttl
+├─ rdf
+│  ├─ data.ttl
+│  ├─ graph.ttl
+│  └─ ontology.ttl
 └─ scripts
    └─ reason.py
 ```
