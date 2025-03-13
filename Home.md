@@ -19,7 +19,10 @@ system-map
 ├─ rdf
 │  ├─ data.ttl
 │  ├─ graph.ttl
-│  └─ ontology.ttl
+│  ├─ ontology.ttl
+│  └─ shape.ttl
 └─ scripts
-   └─ reason.py
+   ├─ reason.py
+   ├─ validate-shape.py
+   └─ validate-syntax.py
 ```
