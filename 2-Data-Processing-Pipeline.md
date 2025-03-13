@@ -57,6 +57,13 @@ The DigiAgriFoodCH system map repository includes a Python script `scripts/reaso
 
 This processing pipeline enhances the raw data with logical inferences based on the ontology and hence improves the consistency of the produced graph.
 
+# Validating the final graph shape
+
+The OWL-based reasonings purpose is inferring the existence of triples not specifically stated in the `data.ttl` file. It is however not built to check whether the data actually fits some desired shape. This is where SHACL (shape constraint language) comes in.
+
+> [!WARNING]  
+> This section is yet to be completed.
+
 # Working with LINDAS
 
 ## Uploading data as an RDF file
