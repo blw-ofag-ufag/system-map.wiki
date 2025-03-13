@@ -117,8 +117,6 @@ curl \
   --data-binary @graph.ttl \
   "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
 
-echo "All commands executed."
-
 # Execute the first curl command (replace with actual command)
 echo "Clear graph on LINDAS PROD..."
 curl \
