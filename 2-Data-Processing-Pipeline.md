@@ -12,22 +12,16 @@ The following diagram illustrates the complete workflow.
 sequenceDiagram
     autonumber
     participant User as User
-    participant LocalFS as Local Filesystem
-    participant ReasoningScript as Reasoning Script
+    participant GitHub as GitHub Actions Runner
     participant LINDAS as LINDAS Endpoint
-    User->>LocalFS: Edit ontology.ttl & data.ttl
-    %% User runs the script
-    User->>ReasoningScript: Run reason.py
-    ReasoningScript->>LocalFS: Load ontology.ttl & data.ttl
-    ReasoningScript->>ReasoningScript: Merge ontology & data graphs
-    loop Iterative Reasoning
-        ReasoningScript->>ReasoningScript: Apply Subclass Reasoning
-        ReasoningScript->>ReasoningScript: Apply Inverse Property Reasoning
-    end
-    ReasoningScript->>ReasoningScript: Sort triples (consistent order)
-    ReasoningScript->>LocalFS: Save final graph.ttl (merged, sorted & enriched)
-    User->>LINDAS: DELETE existing data
-    User->>LINDAS: POST final graph.ttl
+
+    User->>GitHub: Push changes to main branch
+    GitHub->>GitHub: Checkout repo &<br>install dependencies
+    GitHub->>GitHub: Run `validate-syntax.py`<br>(TTL syntax validation)
+    GitHub->>GitHub: Run `reason.py`<br>(Merge, reasoning & sorting of graph)
+    GitHub->>GitHub: Run `validate-shape.py`<br>(SHACL validation)
+    GitHub->>LINDAS: DELETE existing graph on LINDAS
+    GitHub->>LINDAS: POST updated `graph.ttl` to LINDAS
 ```
 
 # Entering information
