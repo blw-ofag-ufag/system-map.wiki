@@ -43,8 +43,6 @@ To maintain a clean Git history and ensure files are readable, a helper script i
 - **Function:** Loads a Turtle file and rewrites it using `OrderedTurtleSerializer`. This enforces a consistent order of triples and standardizes syntax (e.g., indentation).
 - **Usage:** Run this before committing changes to minimize "noise" in `git diff`.
 
----
-
 # The Reasoning Pipeline
 
 Unlike previous versions which used hardcoded Python logic, the current pipeline uses a **SPARQL-based reasoning engine**. This allows for more flexible and complex inference rules without modifying the Python code.
