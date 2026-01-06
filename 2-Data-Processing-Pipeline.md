@@ -1,137 +1,110 @@
-This document outlines the workflow for managing RDF data in the **DigiAgriFoodCH system map**. It describes the steps required to **edit ontology and instance data**, **run a reasoning script to apply logical inferences**, and **upload the final enriched graph to LINDAS**.  
+This document outlines the technical workflow for managing, processing, and deploying RDF data for the DigiAgriFoodCH system map. It details how to edit ontology and instance data, how the reasoning pipeline functions, how to validate data integrity, and finally, how to upload the enriched graph to LINDAS.
 
-The process consists of three main stages:  
+# Workflow Overview
 
-1. **[Editing RDF Files](#entering-information)** – Modify `ontology.ttl` to update the ontology structure and `data.ttl` to modify instance data.  
-2. **[Running the Reasoning Script](#running-the-reasoning-script)** – Process, merge, and enrich RDF data using subclass and inverse property reasoning.  
-3. **[Uploading to LINDAS](#working-with-lindas)** – Clear outdated data and upload the newly processed graph to LINDAS.  
+The data pipeline ensures that raw data is syntactically correct, logically enriched, and compliant with defined shapes before publication.
 
-The following diagram illustrates the complete workflow.
+1.  **Editing:** Modify `ontology.ttl` (structure) and `data.ttl` (instances).
+2.  **Validation (Syntax):** Ensure files are valid Turtle format.
+3.  **Reasoning:** Apply SPARQL rules to infer new connections and merge graphs.
+4.  **Validation (Shape):** Ensure the resulting graph complies with SHACL constraints.
+5.  **Deployment:** Upload the final `graph.ttl` to the LINDAS Linked Data Store.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant User as User
-    participant GitHub as GitHub Actions Runner
+    participant User as Data Steward
+    participant Scripts as Python Scripts
     participant LINDAS as LINDAS Endpoint
 
-    User->>GitHub: Push changes to main branch
-    GitHub->>GitHub: Checkout repo &<br>install dependencies
-    GitHub->>GitHub: Run `validate-syntax.py`<br>(TTL syntax validation)
-    GitHub->>GitHub: Run `reason.py`<br>(Merge, reasoning & sorting of graph)
-    GitHub->>GitHub: Run `validate-shape.py`<br>(SHACL validation)
-    GitHub->>LINDAS: DELETE existing graph on LINDAS
-    GitHub->>LINDAS: POST updated `graph.ttl` to LINDAS
+    User->>User: Edits `rdf/data.ttl` or `rdf/ontology.ttl`
+    User->>Scripts: Run `validate-syntax.py`
+    Note right of Scripts: Checks for Turtle syntax errors
+    User->>Scripts: Run `reason.py`
+    Note right of Scripts: Merges files, applies SPARQL rules,<br>generates `graph.ttl`
+    User->>Scripts: Run `validate-shape.py` (or pyshacl)
+    Note right of Scripts: Validates `graph.ttl` against `shape.ttl`
+    User->>Scripts: Run `upload.sh`
+    Scripts->>LINDAS: DELETE existing named graph
+    Scripts->>LINDAS: POST new `graph.ttl`
 ```
 
-# Entering information
+# Entering and Editing Information
 
-There are only two RDF files in the system map repository that should be directly edited, `data.ttl` and `ontology.ttl`. As their names suggest, `ontology.ttl` contains information about the ontology of the DigiAgriFoodCH system map (i.e., the classes and properties as well as metadata about them), while `data.ttl` contains information about the *instances* of said classes and properties.
+The repository separates the data structure from the actual data content.
 
-Hence, edit `ontology.ttl` to make changes to the ontology and `data.ttl` to make changes in the actual data.
+## File Structure
+- **`rdf/ontology.ttl`**: Defines the classes, properties, and relationships (the schema). Edit this when the data model changes.
+- **`rdf/data.ttl`**: Contains the instances (Organizations, Systems, Datasets). **This is the primary file for daily updates.**
 
-# Running the reasoning script
+### Helper: Sorting Data (`sort.py`)
+To maintain a clean Git history and ensure files are readable, a helper script is provided.
+- **Script:** `scripts/sort.py`
+- **Function:** Loads a Turtle file and rewrites it using `OrderedTurtleSerializer`. This enforces a consistent order of triples and standardizes syntax (e.g., indentation).
+- **Usage:** Run this before committing changes to minimize "noise" in `git diff`.
 
-The DigiAgriFoodCH system map repository includes a Python script `scripts/reason.py` that processes the two Turtle files (`data.ttl` and `ontology.ttl`) by first sorting them and then applying custom reasoning before producing the final output (`graph.ttl`). Here's how it works:
+---
 
-1. **Sorting the turtle files:** Before any reasoning is applied, both `ontology.ttl` and `data.ttl` are loaded and sorted using a custom serializer (based on [otsrdflib](https://pypi.org/project/otsrdflib/)). This ensures that:
-   
-   - The triple order is consistent for easier human reading and debugging.
-   - The versioning of the files in GitHub stays more consistent.
-   - The syntax stays consistent (e.g., new line for each triple etc.)
+# The Reasoning Pipeline
 
-2. **Merging and custom reasoning:** The script then merges the ontology and data graphs into a single RDF graph and performs iterative reasoning based on two primary rules:
-   
-   - Subclass reasoning: If an instance is declared as being of a certain class `A`, and the ontology specifies that `A` is a subclass of another class `B` (using `rdfs:subClassOf`), the script infers that the instance is also of type `B`.   
-   - Inverse Property Reasoning: If a property `p` is defined to have an inverse `q` (using `owl:inverseOf`), then for every triple `(s, p, o)`, the script adds the inverse triple `(o, q, s)` to the graph.
+Unlike previous versions which used hardcoded Python logic, the current pipeline uses a **SPARQL-based reasoning engine**. This allows for more flexible and complex inference rules without modifying the Python code.
 
-   This reasoning is applied iteratively—repeating the process until no new triples are added—so that all valid inferences are captured in the final graph.
+### How `reason.py` works
+The script `scripts/reason.py` performs the following operations:
 
-3. **Final output:** Once reasoning is complete, the enriched graph is saved to `graph.ttl`. The output file is sorted as well, ensuring consistency and readability. This final sorted and reasoned graph is the one that is pushed to LINDAS.
+1.  **Loading:** Parses `rdf/ontology.ttl` and `rdf/data.ttl`.
+2.  **Rule Application:** It looks for `.sparql` files located in `sparql/rules/`.
+    *   It iterates through every SPARQL CONSTRUCT query found in that directory.
+    *   It applies these queries to the graph, adding the resulting triples back into the graph.
+    *   *Note:* This effectively materializes inferences (e.g., if a rule states "If A is part of B, then B contains A", the triple "B contains A" is physically added to the graph).
+3.  **Serialization:** The final, enriched graph is saved as **`rdf/graph.ttl`**. This is the file intended for LINDAS, not the source files.
 
-This processing pipeline enhances the raw data with logical inferences based on the ontology and hence improves the consistency of the produced graph.
+## Why this matters
+By editing the SPARQL files in `sparql/rules`, you can define complex logic, such as transitive relationships, inverse properties, or automatic categorization, which are then "baked into" the data uploaded to the server.
 
-# Validating the final graph shape
+# Quality Assurance and Validation
 
-The OWL-based reasonings purpose is inferring the existence of triples not specifically stated in the `data.ttl` file. It is however not built to check whether the data actually fits some desired shape. This is where SHACL (shape constraint language) comes in.
+The system employs two levels of validation to ensure data quality.
 
-> [!WARNING]  
-> This section is yet to be completed.
+## Syntax validation
 
-# Working with LINDAS
+Before attempting complex logic, we ensure the Turtle files are valid RDF.
 
-## Uploading data as an RDF file
+- **Script:** `scripts/validate-syntax.py`
+- **Action:** Iterates through all `.ttl` files in the `rdf/` folder.
+- **Output:** Reports syntax errors immediately. This is useful for catching missing semicolons or typos in URIs before the reasoning script runs.
 
-In order to upload a graph (as a turtle `.ttl` file) to the linked data service LINDAS, use the following cURL command:
+## Shape validation
 
-```curl
-curl \
-  --user lindas-foag:mySuperStrongPassword \
-  -X POST \
-  -H "Content-Type: text/turtle" \
-  --data-binary @graph/plant-protection.ttl \
-  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
-```
+Once the graph is reasoned and generated (`graph.ttl`), we verify it against a set of constraints defined in `rdf/shape.ttl` using **SHACL** (Shapes Constraint Language).
 
-Replace `mySuperStrongPassword` with the actual password. Of course, `graph/plant-protection.ttl` could be set to another turtle file and `https://lindas.admin.ch/foag/ontologies` to another target graph.
+- **Script:** `scripts/validate-shape.py` (or `pyshacl` via CLI).
+- **Action:** Checks if instances comply with required rules.
+    - *Example:* "Every `schema:SoftwareApplication` must have a `schema:name`."
+    - *Example:* "An `Organization` cannot be `partOf` itself."
+- **Failure:** If validation fails, the script returns a non-zero exit code and prints the violation report. This prevents invalid data from reaching LINDAS.
 
-## Clearing an existing graph
+# Deployment to LINDAS
 
-*If* data that was already uploaded was changed, clear the existing graph before posting. (Otherwise, stardog creates duplicate nodes for the changes.) To clear the graph, run:
+Deployment is handled by the `upload.sh` shell script. This script orchestrates the final reasoning, validation, and HTTP requests to the database.
 
-```curl
-curl \
-  --user lindas-foag:mySuperStrongPassword \
-  -X DELETE \
-  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
-```
+## Prerequisites
 
-# Running all necessary steps at once
-
-It is advisable to first clear the graph before uploading any changes in the data to prevent duplicates.
+You must define the following environment variables (e.g., in a `.env` file):
 
 ```bash
-# Run the Python script
-echo "Running Python reasoning script..."
-python3 scripts/reason.py
-
-# Execute the first curl command (replace with actual command)
-echo "Clear graph on LINDAS TEST..."
-curl \
-  --user lindas-foag:<TEST-PASSWORD> \
-  -X DELETE \
-  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
-
-# Execute the second curl command (replace with actual command)
-echo "Upload new turtle file to LINDAS TEST..."
-curl \
-  --user lindas-foag:<TEST-PASSWORD> \
-  -X POST \
-  -H "Content-Type: text/turtle" \
-  --data-binary @graph.ttl \
-  "https://stardog-test.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
-
-# Execute the first curl command (replace with actual command)
-echo "Clear graph on LINDAS PROD..."
-curl \
-  --user lindas-foag:<PROD-PASSWORD> \
-  -X DELETE \
-  "https://stardog.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
-
-# Execute the second curl command (replace with actual command)
-echo "Upload new turtle file to LINDAS PROD..."
-curl \
-  --user lindas-foag:<PROD-PASSWORD> \
-  -X POST \
-  -H "Content-Type: text/turtle" \
-  --data-binary @graph.ttl \
-  "https://stardog.cluster.ldbar.ch/lindas?graph=https://lindas.admin.ch/foag/system-map"
-
-echo "All commands executed."
+USER=lindas-foag
+PASSWORD=********
+GRAPH=https://lindas.admin.ch/foag/crops
+ENDPOINT=https://stardog.cluster.ldbar.ch/lindas
 ```
 
-You can save these commands to a file `upload.sh` and run them via:
+## The upload process
 
-```bash
-sh upload.sh
-```
+Running `sh upload.sh` performs these specific steps:
+
+1.  **Reasoning:** Runs `python3 scripts/reason.py` to generate the fresh `rdf/graph.ttl`.
+2.  **Safety Check:** Runs `pyshacl` to validate `rdf/graph.ttl` against `rdf/shape.ttl`. If this fails, review the output and fix the data; the script might proceed depending on configuration, so pay attention to logs.
+3.  **Clean Slate:** Sends a `curl DELETE` request to remove the **entire** existing graph at the specific IRI.
+4.  **Upload:** Sends a `curl POST` request to upload the new `rdf/graph.ttl`.
+5.  **Cleanup:** Removes the temporary `rdf/graph.ttl` file.
