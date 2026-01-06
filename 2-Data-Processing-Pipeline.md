@@ -34,10 +34,12 @@ sequenceDiagram
 The repository separates the data structure from the actual data content.
 
 ## File Structure
+
 - **`rdf/ontology.ttl`**: Defines the classes, properties, and relationships (the schema). Edit this when the data model changes.
 - **`rdf/data.ttl`**: Contains the instances (Organizations, Systems, Datasets). **This is the primary file for daily updates.**
 
-### Helper: Sorting Data (`sort.py`)
+## Sorting data
+
 To maintain a clean Git history and ensure files are readable, a helper script is provided.
 - **Script:** `scripts/sort.py`
 - **Function:** Loads a Turtle file and rewrites it using `OrderedTurtleSerializer`. This enforces a consistent order of triples and standardizes syntax (e.g., indentation).
@@ -48,16 +50,18 @@ To maintain a clean Git history and ensure files are readable, a helper script i
 Unlike previous versions which used hardcoded Python logic, the current pipeline uses a **SPARQL-based reasoning engine**. This allows for more flexible and complex inference rules without modifying the Python code.
 
 ### How `reason.py` works
+
 The script `scripts/reason.py` performs the following operations:
 
 1.  **Loading:** Parses `rdf/ontology.ttl` and `rdf/data.ttl`.
 2.  **Rule Application:** It looks for `.sparql` files located in `sparql/rules/`.
-    *   It iterates through every SPARQL CONSTRUCT query found in that directory.
-    *   It applies these queries to the graph, adding the resulting triples back into the graph.
-    *   *Note:* This effectively materializes inferences (e.g., if a rule states "If A is part of B, then B contains A", the triple "B contains A" is physically added to the graph).
+    * It iterates through every SPARQL CONSTRUCT query found in that directory.
+    * It applies these queries to the graph, adding the resulting triples back into the graph.
+    * *Note:* This effectively materializes inferences (e.g., if a rule states "If A is part of B, then B contains A", the triple "B contains A" is physically added to the graph).
 3.  **Serialization:** The final, enriched graph is saved as **`rdf/graph.ttl`**. This is the file intended for LINDAS, not the source files.
 
 ## Why this matters
+
 By editing the SPARQL files in `sparql/rules`, you can define complex logic, such as transitive relationships, inverse properties, or automatic categorization, which are then "baked into" the data uploaded to the server.
 
 # Quality Assurance and Validation
