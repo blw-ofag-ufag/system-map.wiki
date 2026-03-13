@@ -2,7 +2,7 @@ This document provides an overview of the core classes defined in the ontology, 
 
 - **Organizations** (`schema:Organization`)
 - **IT Systems** (`schema:SoftwareApplication`)
-- **Information Units** (`systemmap:Information`)
+- **Information Units** (`dcat:Dataset`)
 
 In addition, there are more subclasses and also additional, more flexible classes such as `schema:Legislation`. All classes include labels (`rdfs:label`) and comments (`rdfs:comment`) in German, French, Italian and English.
 
@@ -13,9 +13,9 @@ The basic interactions between the main classes are very simple: organizations o
 erDiagram
     "schema:Organization" }|--|{ "schema:SoftwareApplication" : "systemmap:operates"
     "schema:Organization" }|--|{ "schema:Organization" : "systemmap:subOrganization"
-    "schema:SoftwareApplication" }|--|{ "systemmap:Information" : "systemmap:contains"
-    "schema:Organization" }|--|{ "systemmap:Information" : "systemmap:access"
-    "systemmap:Information" }|--|{ "systemmap:Information" : "systemmap:informs"
+    "schema:SoftwareApplication" }|--|{ "dcat:Dataset" : "systemmap:contains"
+    "schema:Organization" }|--|{ "dcat:Dataset" : "systemmap:access"
+    "dcat:Dataset" }|--|{ "dcat:Dataset" : "systemmap:informs"
     "owl:Thing" }|--|{ "schema:Legislation" : "systemmap:hasLegalBasis"
 ```
 
@@ -57,7 +57,7 @@ This abstraction allows for a flexible representation of systems in different do
 
 # Information Units
 
-The **systemmap:Information** class represents discrete units of information within IT systems. These units can encompass:
+The **dcat:Dataset** class represents discrete units of information within IT systems. These units can encompass:
 
 - **Databases and tables**
 - **Documents or parts of documents**
